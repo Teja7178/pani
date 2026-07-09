@@ -1,0 +1,31 @@
+Name,Email,Age,Phone,City,Salary,JoinDate
+Alice Johnson,alice@example.com,28,9876543210,New York,75000,2022-01-15
+Bob Smith,bob@example.com,34,9123456789,Los Angeles,82000,2021-06-20
+Alice Johnson,alice@example.com,28,9876543210,New York,75000,2022-01-15
+Charlie Brown,charlie@example.com,,8765432109,Chicago,68000,2020-11-05
+David Wilson,david@example.com,45,9234567890,Houston,ABC123,2019-08-30
+Eve Davis,eve@example.com,29,8123456789,Phoenix,71000,2023-03-12
+Frank Miller,frank@example.com,38,N/A,Philadelphia,88000,2018-07-22
+Grace Lee,grace@example.com,26,7654321098,San Antonio,64000,2022-09-01
+Bob Smith,bob@example.com,34,9123456789,Los Angeles,82000,2021-06-20
+Henry Moore,henry@example.com,52,9345678901,,95000,2016-04-18
+Isabella Taylor,isabella@example.com,31,8234567890,San Diego,77000,2021-02-28
+Jack Anderson,notanemail,27,7123456789,Dallas,69000,2023-07-15
+Kathy Thomas,kathy@example.com,41,9456789012,San Jose,91000,2017-10-09
+Liam Jackson,liam@example.com,,8345678901,Austin,73000,2022-05-20
+Mia White,mia@example.com,23,7234567890,Jacksonville,58000,2023-11-01
+Noah Harris,noah@example.com,36,9567890123,San Francisco,99000,2020-01-14
+Olivia Martin,olivia@example.com,44,8456789012,Columbus,85000,2018-09-25
+Peter Garcia,peter@example.com,29,XXXXXXXX,Charlotte,72000,2022-08-11
+Quinn Martinez,quinn@example.com,33,9678901234,Indianapolis,78000,2021-04-07
+Rachel Robinson,rachel@example.com,48,8567890123,Seattle,94000,2016-12-30
+Alice Johnson,alice@example.com,28,9876543210,New York,75000,2022-01-15
+Samuel Clark,samuel@example.com,25,7345678901,Denver,63000,2023-06-18
+Tina Rodriguez,tina@example.com,39,,El Paso,80000,2019-03-22
+Uma Lewis,uma@example.com,55,9789012345,Detroit,102000,2015-05-10
+Victor Lee,victor@example.com,30,8678901234,Memphis,70000,2022-10-05
+Wendy Walker,wendy@example.com,27,7456789012,Boston,67000,2023-01-29
+Xander Hall,xander@example.com,43,9890123456,Portland,89000,2017-08-14
+Yasmine Allen,yasmine@example.com,,8789012345,Las Vegas,76000,2021-07-03
+Zach Young,zach@example.com,31,7567890123,Louisville,74000,2022-04-16
+Amy Scott,amy@example.com,26,9901234567,Baltimore,62000,2023-08-22

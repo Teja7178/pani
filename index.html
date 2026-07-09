@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Excel Data Organizer & Cleaner - A DSA-powered tool to detect duplicates, missing values, inconsistencies, and sort your Excel/CSV data." />
+  <title>Excel Data Organizer & Cleaner</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- SheetJS for Excel processing -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <!-- ===== UPLOAD SCREEN ===== -->
+  <section id="upload-screen" class="screen active">
+    <div class="upload-bg">
+      <div class="bg-blob blob1"></div>
+      <div class="bg-blob blob2"></div>
+      <div class="bg-blob blob3"></div>
+    </div>
+
+    <div class="upload-container">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="48" height="48" rx="14" fill="url(#grad1)"/>
+            <defs>
+              <linearGradient id="grad1" x1="0" y1="0" x2="48" y2="48">
+                <stop offset="0%" stop-color="#6366f1"/>
+                <stop offset="100%" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+            <path d="M14 12h14l8 8v16a2 2 0 01-2 2H14a2 2 0 01-2-2V14a2 2 0 012-2z" stroke="white" stroke-width="2" fill="none"/>
+            <path d="M28 12v8h8" stroke="white" stroke-width="2" fill="none"/>
+            <path d="M18 22h12M18 26h12M18 30h8" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="logo-title">Excel Organizer <span class="tag-dsa">DSA</span></h1>
+          <p class="logo-sub">Data Structures & Algorithms Powered Cleaner</p>
+        </div>
+      </div>
+
+      <div class="upload-card glass-card" id="drop-zone">
+        <div class="upload-icon-wrap">
+          <div class="upload-icon-ring"></div>
+          <svg class="upload-icon" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="28" fill="rgba(99,102,241,0.12)" stroke="rgba(99,102,241,0.4)" stroke-width="1.5"/>
+            <path d="M32 40V24" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M24 30l8-8 8 8" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M22 44h20" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 class="upload-title">Drop your Excel or CSV file here</h2>
+        <p class="upload-desc">Supports <span class="badge">.xlsx</span> <span class="badge">.csv</span> files — processed entirely in your browser</p>
+        <div class="upload-actions">
+          <button class="btn-primary" id="browse-btn" onclick="document.getElementById('file-input').click()">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg>
+            Browse Files
+          </button>
+        </div>
+        <input type="file" id="file-input" accept=".xlsx,.csv" style="display:none" />
+        <div class="upload-hint">
+          <svg viewBox="0 0 16 16" width="14" fill="currentColor"><path d="M8 16A8 8 0 108 0a8 8 0 000 16zm.93-9.412l-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 110-2 1 1 0 010 2z"/></svg>
+          Your data never leaves your device. All processing is done locally.
+        </div>
+      </div>
+
+      <div class="dsa-chips">
+        <div class="chip"><span class="chip-dot dot-purple"></span>Hash Set — Duplicates</div>
+        <div class="chip"><span class="chip-dot dot-blue"></span>Merge Sort — Sorting</div>
+        <div class="chip"><span class="chip-dot dot-green"></span>Linear Search — Missing Values</div>
+        <div class="chip"><span class="chip-dot dot-orange"></span>Stack — Undo History</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LOADING SCREEN ===== -->
+  <section id="loading-screen" class="screen">
+    <div class="loading-content">
+      <div class="loading-spinner"></div>
+      <h2 class="loading-title">Analyzing your data...</h2>
+      <p class="loading-sub" id="loading-status">Running DSA algorithms</p>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DASHBOARD SCREEN ===== -->
+  <section id="dashboard-screen" class="screen">
+    <!-- Navbar -->
+    <nav class="navbar glass-nav">
+      <div class="nav-logo">
+        <svg viewBox="0 0 32 32" fill="none" width="28" height="28">
+          <rect width="32" height="32" rx="9" fill="url(#ng1)"/>
+          <defs><linearGradient id="ng1" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>
+          <path d="M9 8h9l5 5v11a1 1 0 01-1 1H9a1 1 0 01-1-1V9a1 1 0 011-1z" stroke="white" stroke-width="1.5" fill="none"/>
+          <path d="M18 8v5h5" stroke="white" stroke-width="1.5" fill="none"/>
+        </svg>
+        <span>Excel Organizer</span>
+      </div>
+      <div class="nav-file-info">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"/></svg>
+        <span id="nav-filename">—</span>
+        <span class="nav-badge" id="nav-rows">0 rows</span>
+      </div>
+      <div class="nav-actions">
+        <button class="btn-ghost" id="nav-undo-btn" onclick="undoDelete()" title="Undo last delete">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
+          Undo
+        </button>
+        <button class="btn-outline" onclick="downloadClean()">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          Download Clean
+        </button>
+        <button class="btn-ghost" onclick="resetApp()">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>
+          New File
+        </button>
+      </div>
+    </nav>
+
+    <div class="dashboard-body">
+      <!-- Stats Strip -->
+      <div class="stats-strip">
+        <div class="stat-item">
+          <span class="stat-label">Total Rows</span>
+          <span class="stat-val" id="stat-total">—</span>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat-item">
+          <span class="stat-label">Valid Rows</span>
+          <span class="stat-val valid" id="stat-valid">—</span>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat-item">
+          <span class="stat-label">Invalid Rows</span>
+          <span class="stat-val invalid" id="stat-invalid">—</span>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat-item">
+          <span class="stat-label">Columns</span>
+          <span class="stat-val" id="stat-cols">—</span>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div class="cards-grid">
+
+        <div class="dash-card glass-card card-purple" id="card-duplicates" onclick="openView('duplicates')">
+          <div class="card-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="28">
+              <rect x="8" y="2" width="13" height="17" rx="2"/><rect x="3" y="5" width="13" height="17" rx="2"/>
+            </svg>
+          </div>
+          <div class="card-info">
+            <div class="card-number" id="dup-count">—</div>
+            <div class="card-label">Duplicate Records</div>
+            <div class="card-sub">Hash Set detection</div>
+          </div>
+          <div class="card-arrow">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+          </div>
+          <div class="card-dsa-tag">DSA: HashMap O(n)</div>
+          <!-- Quick-action: Remove All Duplicates -->
+          <button class="card-quick-btn" id="remove-all-dup-btn"
+            onclick="event.stopPropagation(); confirmRemoveAll('duplicates')"
+            title="Remove all duplicate rows, keeping first occurrence">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="13"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+            Remove All Duplicates
+          </button>
+        </div>
+
+        <div class="dash-card glass-card card-yellow" id="card-missing" onclick="openView('missing')">
+          <div class="card-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="28">
+              <circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>
+            </svg>
+          </div>
+          <div class="card-info">
+            <div class="card-number" id="miss-count">—</div>
+            <div class="card-label">Missing Values</div>
+            <div class="card-sub">Linear Search scan</div>
+          </div>
+          <div class="card-arrow">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+          </div>
+          <div class="card-dsa-tag">DSA: Linear Search O(n·m)</div>
+        </div>
+
+        <div class="dash-card glass-card card-red" id="card-inconsistent" onclick="openView('inconsistent')">
+          <div class="card-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="28">
+              <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <div class="card-info">
+            <div class="card-number" id="inc-count">—</div>
+            <div class="card-label">Inconsistent Data</div>
+            <div class="card-sub">Pattern & type analysis</div>
+          </div>
+          <div class="card-arrow">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+          </div>
+          <div class="card-dsa-tag">DSA: Array Scan O(n·m)</div>
+        </div>
+
+        <div class="dash-card glass-card card-green" id="card-sorted" onclick="openView('sorted')">
+          <div class="card-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="28">
+              <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+              <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+            </svg>
+          </div>
+          <div class="card-info">
+            <div class="card-number" id="sort-count">—</div>
+            <div class="card-label">Sorted Data</div>
+            <div class="card-sub">Merge Sort algorithm</div>
+          </div>
+          <div class="card-arrow">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+          </div>
+          <div class="card-dsa-tag">DSA: Merge Sort O(n log n)</div>
+        </div>
+
+        <!-- ✅ NEW: Clean Data Only Card -->
+        <div class="dash-card glass-card card-cyan" id="card-clean" onclick="openView('clean')">
+          <div class="card-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="28">
+              <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+          </div>
+          <div class="card-info">
+            <div class="card-number" id="clean-count">—</div>
+            <div class="card-label">Clean Records Only</div>
+            <div class="card-sub">Fully valid, no errors</div>
+          </div>
+          <div class="card-arrow">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+          </div>
+          <div class="card-dsa-tag">No duplicates · No missing · No errors</div>
+          <!-- Quick action: download clean only -->
+          <button class="card-quick-btn card-quick-teal" id="download-clean-btn"
+            onclick="event.stopPropagation(); downloadCleanOnly()"
+            title="Download only the fully valid rows">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="13"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+            Download Clean Only
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Before / After Stats -->
+      <div class="before-after glass-card">
+        <h3 class="ba-title">Before vs After Cleaning</h3>
+        <div class="ba-grid">
+          <div class="ba-col before-col">
+            <div class="ba-label">Before</div>
+            <div class="ba-bar-wrap">
+              <div class="ba-bar before-bar" id="before-bar"></div>
+            </div>
+            <div class="ba-num" id="before-num">—</div>
+          </div>
+          <div class="ba-col after-col">
+            <div class="ba-label">After</div>
+            <div class="ba-bar-wrap">
+              <div class="ba-bar after-bar" id="after-bar"></div>
+            </div>
+            <div class="ba-num" id="after-num">—</div>
+          </div>
+          <div class="ba-col dup-chart">
+            <div class="ba-label">Duplicates</div>
+            <div class="ba-bar-wrap">
+              <div class="ba-bar dup-bar" id="dup-bar"></div>
+            </div>
+            <div class="ba-num" id="dup-bar-num">—</div>
+          </div>
+          <div class="ba-col miss-chart">
+            <div class="ba-label">Missing</div>
+            <div class="ba-bar-wrap">
+              <div class="ba-bar miss-bar" id="miss-bar"></div>
+            </div>
+            <div class="ba-num" id="miss-bar-num">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DETAIL VIEW SCREEN ===== -->
+  <section id="detail-screen" class="screen">
+    <nav class="navbar glass-nav">
+      <button class="btn-ghost back-btn" onclick="closeView()">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
+        Back to Dashboard
+      </button>
+      <h2 class="detail-title" id="detail-heading">View</h2>
+      <div class="nav-actions">
+        <button class="btn-outline" onclick="downloadClean()">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          Download
+        </button>
+      </div>
+    </nav>
+
+    <div class="detail-body">
+      <!-- Controls bar -->
+      <div class="controls-bar glass-card">
+        <div class="search-wrap">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="16" class="search-icon"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+          <input type="text" id="search-input" class="search-input" placeholder="Search records..." oninput="filterTable()" />
+        </div>
+
+        <div class="sort-wrap" id="sort-wrap">
+          <label class="ctrl-label">Sort by:</label>
+          <select id="sort-col" class="ctrl-select" onchange="applySortView()">
+            <option value="">— Column —</option>
+          </select>
+          <select id="sort-dir" class="ctrl-select" onchange="applySortView()">
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </select>
+        </div>
+
+        <div class="action-btns">
+          <button class="btn-ghost" onclick="selectAllRows()">Select All</button>
+          <button class="btn-danger" onclick="deleteSelected()">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+            Delete Selected
+          </button>
+          <button class="btn-ghost" id="undo-btn" onclick="undoDelete()">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
+            Undo
+          </button>
+        </div>
+      </div>
+
+      <!-- Table legend -->
+      <div class="legend-row">
+        <span class="legend-item"><span class="legend-dot dot-green"></span> Valid Record</span>
+        <span class="legend-item"><span class="legend-dot dot-red"></span> Invalid / Problematic</span>
+        <span class="legend-item"><span class="legend-dot dot-yellow"></span> Missing Value</span>
+        <span class="legend-item sel-count" id="sel-count">0 selected</span>
+      </div>
+
+      <!-- Data table -->
+      <div class="table-container glass-card" id="table-container">
+        <table class="data-table" id="data-table">
+          <thead id="table-head"></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+
+      <!-- Table footer -->
+      <div class="table-footer">
+        <span id="row-count-label">Showing 0 rows</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TOAST NOTIFICATION ===== -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ===== CONFIRM MODAL ===== -->
+  <div id="confirm-modal" class="modal-overlay" style="display:none">
+    <div class="modal-box glass-card">
+      <div class="modal-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="36" height="36">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <h3 class="modal-title" id="modal-title">Are you sure?</h3>
+      <p class="modal-msg" id="modal-msg">This action cannot be easily undone.</p>
+      <div class="modal-stats" id="modal-stats"></div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+        <button class="btn-danger" id="modal-confirm-btn" onclick="executeModalAction()">Yes, Remove All</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="dsa.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
